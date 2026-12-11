@@ -40,11 +40,13 @@ services:
             timeout: 3s
             retries: 3
             start_period: 20s
+        stop_grace_period: 25s
         restart: unless-stopped
 
     scheduler:
         build: .
         command: ["./app", "schedule:work"]
+        stop_grace_period: 25s
         environment: *app-environment
         depends_on:
             redis:

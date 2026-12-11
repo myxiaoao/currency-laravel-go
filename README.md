@@ -35,6 +35,8 @@ This starts Redis, the API on `http://localhost:8000`, and a scheduler that refr
 
 The `app` service has a healthcheck on `/up`, and `docker compose ps` reports it as `healthy` once the API is serving. The `Dockerfile` downloads Go modules in their own layer, so they're only fetched again when `go.mod` or `go.sum` change.
 
+The framework waits up to `SERVER_SHUTDOWN_TIMEOUT` (default 20s) for in-flight work on shutdown, but Docker sends SIGKILL after 10s by default. Compose therefore sets `stop_grace_period: 25s` on `app` and `scheduler`; keep it a little above the shutdown timeout if you change either.
+
 ### Running locally
 
 ```bash
