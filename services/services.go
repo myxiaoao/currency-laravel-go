@@ -11,7 +11,7 @@ import (
 )
 
 type Services struct {
-	ECB   ecb.Feed
+	ECB   *ecb.Client
 	Rates Rates
 }
 
@@ -25,7 +25,7 @@ type Rates struct {
 
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
-		ECB: ecb.Feed{URL: env.String("ECB_URL", ecb.DailyURL)},
+		ECB: ecb.New(env.String("ECB_URL", ecb.DailyURL)),
 		Rates: Rates{
 			Rounding:       env.Value("CURRENCY_ROUNDING", currency.HalfUp, currency.ParseRounding),
 			StaleAfterDays: env.Int("RATES_STALE_AFTER_DAYS", 3),
