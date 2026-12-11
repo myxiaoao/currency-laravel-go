@@ -11,7 +11,7 @@ import (
 	"go.laravel.com/httpclient"
 	"go.laravel.com/numeric"
 
-	"app/support/currency"
+	"app/currency"
 )
 
 // DailyURL is the European Central Bank's daily reference rates feed.

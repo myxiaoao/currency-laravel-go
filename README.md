@@ -209,7 +209,7 @@ Settings come from environment variables or `.env`. See `.env.example`.
 
 1. `rates:update` (`commands/update_rates.go`) downloads the ECB's XML feed, parses it (`ecb/ecb.go`), and stores the rates in the cache for 30 days, so they outlive weekends and holidays.
 2. The schedule in `commands/schedule.go` runs `rates:update` every hour, so the new rates are picked up soon after the ECB publishes (the feed is fetched with retries).
-3. The handlers in `handlers/` read the cached rates and convert or rebase them with `currency.Rates` (`support/currency/currency.go`).
+3. The handlers in `handlers/` read the cached rates and convert or rebase them with `currency.Rates` (`currency/currency.go`).
 
 The ECB quotes every rate against EUR. To convert USD to JPY, the API divides the two EUR rates: `result = amount × (EUR → JPY) / (EUR → USD)`, rounded to whole yen.
 
@@ -224,7 +224,7 @@ routes/
 ├── api.go                    # /api/latest, /api/convert, /api/currencies, cache headers
 └── status.go                 # /, /health
 services/services.go          # The ECB feed and rate settings, read from the environment
-support/currency/             # Rates, conversion, rebasing, rounding, and their cache storage
+currency/                     # Rates, conversion, rebasing, rounding, and their cache storage
 tests/feature/                # Feature and command tests
 ```
 

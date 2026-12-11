@@ -8,8 +8,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/currency"
 	"app/services"
-	"app/support/currency"
 )
 
 type ConversionQuery struct {

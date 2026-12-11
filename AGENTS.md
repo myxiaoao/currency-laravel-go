@@ -10,7 +10,7 @@ This is an API-only Laravel for Go application (no database, no frontend). It se
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`: the ECB feed and the rate settings.
 - `commands/` — Console commands (`rates:update`) and the schedule in `schedule.go`.
 - `ecb/` — The European Central Bank feed client and parser.
-- `support/currency/` — Exchange rates, conversion, rebasing, rounding, and their cache storage.
+- `currency/` — Exchange rates, conversion, rebasing, rounding, and their cache storage.
 - `tests/feature/` — Feature and command tests using `tests.New(t)`; plain unit tests live beside the code they test.
 
 ## Commands

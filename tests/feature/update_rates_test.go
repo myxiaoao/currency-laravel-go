@@ -6,7 +6,7 @@ import (
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/numeric"
 
-	"app/support/currency"
+	"app/currency"
 	"app/tests"
 )
 

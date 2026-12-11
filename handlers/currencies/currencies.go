@@ -4,7 +4,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/web"
 
-	"app/support/currency"
+	"app/currency"
 )
 
 type Currencies struct {

@@ -9,7 +9,7 @@ import (
 	"go.laravel.com/numeric"
 	"go.laravel.com/rate"
 
-	"app/support/currency"
+	"app/currency"
 	"app/tests"
 )
 

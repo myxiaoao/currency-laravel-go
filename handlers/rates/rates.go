@@ -5,8 +5,8 @@ import (
 
 	"go.laravel.com/web"
 
+	"app/currency"
 	"app/services"
-	"app/support/currency"
 )
 
 type RateFilters struct {
