@@ -66,7 +66,6 @@ func (e *NotFoundError) StatusCode() int {
 	return http.StatusNotFound
 }
 
-// ParseRounding reads a rounding mode from its name, half_up or half_even.
 func ParseRounding(name string) (Rounding, error) {
 	switch name {
 	case "half_up":
@@ -78,11 +77,10 @@ func ParseRounding(name string) (Rounding, error) {
 	return HalfUp, errors.New("isn't half_up or half_even")
 }
 
-// Latest returns the stored rates, failing with a 503 until the first update has stored some.
 func Latest(ctx context.Context) (Rates, error) {
 	rates, ok, err := Cached(ctx)
 	if err != nil {
-		return Rates{}, err
+		return Rates{}, fmt.Errorf("reading the cached exchange rates: %w", err)
 	}
 	if !ok {
 		return Rates{}, web.Errorf(http.StatusServiceUnavailable, "No exchange rates available. Please try again later.")
@@ -91,18 +89,15 @@ func Latest(ctx context.Context) (Rates, error) {
 	return rates, nil
 }
 
-// Cached returns the stored rates, if any.
 func Cached(ctx context.Context) (Rates, bool, error) {
 	return cache.Get[Rates](ctx, cacheKey)
 }
 
-// Remember stores the rates as the latest.
 func (r Rates) Remember(ctx context.Context) error {
 	// Outlive weekends and holidays when the ECB publishes nothing...
 	return cache.Put(ctx, cacheKey, r, 30*24*time.Hour)
 }
 
-// Currencies lists the base and every quoted currency, sorted.
 func (r Rates) Currencies() []string {
 	currencies := append(slices.Collect(maps.Keys(r.Rates)), r.Base)
 	slices.Sort(currencies)
@@ -110,7 +105,6 @@ func (r Rates) Currencies() []string {
 	return currencies
 }
 
-// IsStale reports whether more than afterDays weekdays have passed since the rates' date.
 func (r Rates) IsStale(ctx context.Context, afterDays int) bool {
 	today := date.TodayIn(ctx, time.UTC)
 
@@ -125,7 +119,6 @@ func (r Rates) IsStale(ctx context.Context, afterDays int) bool {
 	return weekdays > afterDays
 }
 
-// Convert converts amount from one currency to another through their cross rate.
 func (r Rates) Convert(from, to string, amount numeric.Decimal, rounding Rounding) (Conversion, error) {
 	fromRate, err := r.rate(from)
 	if err != nil {
@@ -149,7 +142,6 @@ func (r Rates) Convert(from, to string, amount numeric.Decimal, rounding Roundin
 	}, nil
 }
 
-// Rebase quotes every rate against another base currency.
 func (r Rates) Rebase(base string, rounding Rounding) (Rates, error) {
 	if base == r.Base {
 		return r, nil
@@ -183,7 +175,7 @@ func (r Rates) rate(currency string) (*big.Rat, error) {
 	return exact(rate), nil
 }
 
-// MarshalJSON sorts the currencies, so the same rates always encode to the same body and ETag.
+// encoding/json/v2 leaves map order unspecified, and an unstable body would change the ETag...
 func (q Quotes) MarshalJSON() ([]byte, error) {
 	return json.Marshal(map[string]numeric.Decimal(q), json.Deterministic(true))
 }
@@ -198,7 +190,6 @@ func minorUnits(currency string) int {
 	return 2
 }
 
-// figures rounds q to the given number of significant figures, without trailing zeros.
 func (m Rounding) figures(q *big.Rat, figures int) numeric.Decimal {
 	if q.Sign() == 0 {
 		return numeric.FromInt(0)
@@ -212,7 +203,6 @@ func (m Rounding) figures(q *big.Rat, figures int) numeric.Decimal {
 	return numeric.MustParse(rounded)
 }
 
-// places rounds q to the given number of digits after the decimal point.
 func (m Rounding) places(q *big.Rat, places int) numeric.Decimal {
 	unit := new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(abs(places))), nil))
 	if places < 0 {

@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"fmt"
 
 	"go.laravel.com/console"
 
@@ -23,7 +24,7 @@ func (*UpdateRates) Run(ctx context.Context, c *console.Console) error {
 	}
 
 	if err := rates.Remember(ctx); err != nil {
-		return err
+		return fmt.Errorf("storing the exchange rates: %w", err)
 	}
 
 	c.Successf("Stored %d exchange rates for %s.", len(rates.Rates), rates.Date)

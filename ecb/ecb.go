@@ -41,7 +41,6 @@ func (e *RateError) Error() string {
 	return fmt.Sprintf("the ECB feed has an invalid rate %q for %s", e.Rate, e.Currency)
 }
 
-// Latest fetches the most recent day's rates, quoted against the euro.
 func (f Feed) Latest(ctx context.Context) (currency.Rates, error) {
 	res, err := httpclient.Timeout(4*time.Second).
 		Retry(3, 200*time.Millisecond, 400*time.Millisecond).
@@ -49,13 +48,12 @@ func (f Feed) Latest(ctx context.Context) (currency.Rates, error) {
 		EnsureSuccessful().
 		Get(ctx, f.URL)
 	if err != nil {
-		return currency.Rates{}, err
+		return currency.Rates{}, fmt.Errorf("fetching the ECB feed: %w", err)
 	}
 
 	return Parse(res.Body)
 }
 
-// Parse reads the rates from the feed's XML.
 func Parse(feed []byte) (currency.Rates, error) {
 	var envelope struct {
 		Day struct {
