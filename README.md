@@ -140,7 +140,7 @@ Whether the rate cache is reachable, the date of the stored rates, and whether t
 ```
 
 - `status` is always `ok` while the application is serving requests.
-- `cache` is `unhealthy` when the cache can't be read, and `last_update` is then `null`.
+- `cache` is `unhealthy` when the cache can't be read within 2 seconds, and `last_update` is then `null`. The check still answers `200`.
 - `stale` is `true` once more than `RATES_STALE_AFTER_DAYS` weekdays (3 by default) have passed since `last_update`. The ECB publishes on weekdays only, so weekends never count; the default also absorbs the Easter holidays and the hours before each day's update. `stale` is also `true` whenever `last_update` is `null`, because no rates have been stored or the cache can't be read.
 
 Alert on `stale` or `cache` rather than `status`.
@@ -174,7 +174,7 @@ Errors are JSON with a `message`:
 | `400` | A query parameter is missing or invalid. The response lists each field under `errors`. |
 | `404` | A currency isn't in the ECB's rates. |
 | `429` | The client has sent too many requests. See [rate limiting](#rate-limiting). |
-| `503` | No rates have been fetched yet. |
+| `503` | No rates have been fetched yet, or the cache (Redis) can't be reached. A cache outage also carries `Retry-After: 60`, and the rate limiter answers the same way because its counters live in the cache. |
 
 ```json
 {
@@ -248,6 +248,7 @@ Build a binary with `go build -o app .`, or use the `Dockerfile`. Keep `public/`
 - Listen on all interfaces with `SERVER_HOST=0.0.0.0` when running in a container.
 - Behind a load balancer, set `TRUSTED_PROXIES` so each client gets its own [rate limit](#rate-limiting).
 - Run `rates:update` once on deploy, and run the scheduler with a cron entry (`* * * * * cd /path/to/app && ./app schedule:run`) or a `schedule:work` process.
+- If Redis may become unreachable rather than refuse connections, consider a shorter connect timeout, such as `REDIS_URL=redis://host:6379?dial_timeout=1s`; otherwise `/api` requests wait out the Redis client's 5 second default before answering `503`.
 - Responses aren't compressed by the API, so let your reverse proxy or CDN compress them if you need it.
 
 See Laravel's [deployment guide](https://laravel.com/go/docs/deployment) for more.
