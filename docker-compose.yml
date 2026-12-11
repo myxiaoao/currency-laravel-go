@@ -1,0 +1,55 @@
+services:
+    redis:
+        image: redis:7-alpine
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+        restart: unless-stopped
+
+    app:
+        build: .
+        ports:
+            - "8000:8000"
+        environment: &app-environment
+            APP_NAME: Currency Converter API
+            APP_URL: http://localhost:8000
+            REDIS_URL: redis://redis:6379
+            LOG_LEVEL: info
+            API_RATE_LIMIT: ${API_RATE_LIMIT:-60}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+            RATES_STALE_AFTER_DAYS: ${RATES_STALE_AFTER_DAYS:-3}
+        depends_on:
+            redis:
+                condition: service_healthy
+        # The runtime image has no curl or wget, so probe /up through bash /dev/tcp...
+        # start_period covers the startup rates:update, which may retry for up to 15s...
+        healthcheck:
+            test:
+                - CMD
+                - bash
+                - -c
+                - >-
+                    exec 3<>/dev/tcp/127.0.0.1/8000 &&
+                    printf 'GET /up HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+                    head -n 1 <&3 | grep -q ' 200 '
+            interval: 10s
+            timeout: 3s
+            retries: 3
+            start_period: 20s
+        restart: unless-stopped
+
+    scheduler:
+        build: .
+        command: ["./app", "schedule:work"]
+        environment: *app-environment
+        depends_on:
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
+
+volumes:
+    redis_data:
