@@ -45,7 +45,7 @@ go run . rates:update     # Fetches today's rates from the ECB
 go run .                  # Serves the API on http://127.0.0.1:8000
 ```
 
-With the Laravel CLI installed, `laravel dev` rebuilds and restarts the server as you edit, and `laravel rates:update` runs the command.
+With the Laravel CLI installed, `laravel rates:update` runs the command, and `laravel dev` starts the server through [Air](https://github.com/air-verse/air) (`go install github.com/air-verse/air@latest`), rebuilding and restarting it when you save a `.go` file, `go.mod`, `go.sum` or `.env`. `laravel dev` just runs `npm run dev`, so the minimal `package.json` in this repository exists only to point that script at Air; the project has no frontend or queue.
 
 Run the scheduler in a second terminal so the rates stay current:
 
