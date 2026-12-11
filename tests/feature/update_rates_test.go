@@ -21,6 +21,8 @@ const feed = `<?xml version="1.0" encoding="UTF-8"?>
 </gesmes:Envelope>`
 
 func TestTheCommandStoresTheECBRates(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	ecb := httpclienttest.New(client).
 		Respond("ecb.europa.eu/*", httpclienttest.Text(feed)).
@@ -42,6 +44,8 @@ func TestTheCommandStoresTheECBRates(t *testing.T) {
 }
 
 func TestTheCommandFailsWhenTheECBIsDown(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	httpclienttest.New(client).Respond("ecb.europa.eu/*", httpclienttest.Status(503))
 
@@ -53,6 +57,8 @@ func TestTheCommandFailsWhenTheECBIsDown(t *testing.T) {
 }
 
 func TestTheCommandRetriesATransientECBFailure(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	ecb := httpclienttest.New(client).Respond("ecb.europa.eu/*", httpclienttest.NewSequence(
 		httpclienttest.Status(500),
@@ -68,6 +74,8 @@ func TestTheCommandRetriesATransientECBFailure(t *testing.T) {
 }
 
 func TestTheCommandGivesUpAfterRepeatedECBFailures(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	ecb := httpclienttest.New(client).Respond("ecb.europa.eu/*", httpclienttest.Status(503))
 
@@ -77,6 +85,8 @@ func TestTheCommandGivesUpAfterRepeatedECBFailures(t *testing.T) {
 }
 
 func TestRatesAreUpdatedHourly(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 
 	client.Command("schedule:list --json").

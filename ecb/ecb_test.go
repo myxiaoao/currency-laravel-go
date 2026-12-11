@@ -20,6 +20,8 @@ const feed = `<?xml version="1.0" encoding="UTF-8"?>
 </gesmes:Envelope>`
 
 func TestTheFeedParsesIntoEuroRates(t *testing.T) {
+	t.Parallel()
+
 	rates, err := Parse([]byte(feed))
 	if err != nil {
 		t.Fatal(err)
@@ -37,6 +39,8 @@ func TestTheFeedParsesIntoEuroRates(t *testing.T) {
 }
 
 func TestAFeedWithABadDateIsRejected(t *testing.T) {
+	t.Parallel()
+
 	_, err := Parse([]byte(strings.Replace(feed, "2024-12-04", "04/12/2024", 1)))
 
 	if _, ok := errors.AsType[*DateError](err); !ok {
@@ -45,6 +49,8 @@ func TestAFeedWithABadDateIsRejected(t *testing.T) {
 }
 
 func TestAFeedWithABadRateIsRejected(t *testing.T) {
+	t.Parallel()
+
 	_, err := Parse([]byte(strings.Replace(feed, "1.0534", "0", 1)))
 
 	if invalid, ok := errors.AsType[*RateError](err); !ok || invalid.Currency != "USD" {
@@ -53,6 +59,8 @@ func TestAFeedWithABadRateIsRejected(t *testing.T) {
 }
 
 func TestAFeedThatIsntXMLIsRejected(t *testing.T) {
+	t.Parallel()
+
 	if _, err := Parse([]byte("<html>")); err == nil {
 		t.Error("parsed a feed that isn't XML")
 	}

@@ -45,19 +45,27 @@ func assertConversion(t *testing.T, from, to, amount, rate, result string) {
 }
 
 func TestConvertingToTheSameCurrencyKeepsTheAmount(t *testing.T) {
+	t.Parallel()
+
 	assertConversion(t, "USD", "USD", "100", "1", "100.00")
 }
 
 func TestConvertingFromTheBaseUsesThePublishedRate(t *testing.T) {
+	t.Parallel()
+
 	assertConversion(t, "EUR", "USD", "100", "1.05", "105.00")
 }
 
 func TestRatesKeepSixSignificantFigures(t *testing.T) {
+	t.Parallel()
+
 	assertConversion(t, "USD", "EUR", "100", "0.952381", "95.24")
 	assertConversion(t, "USD", "GBP", "1", "0.809524", "0.81")
 }
 
 func TestTinyRatesKeepTheirSignificantFigures(t *testing.T) {
+	t.Parallel()
+
 	tiny := rates()
 	tiny.Rates["IDR"] = numeric.MustParse("16716.54")
 
@@ -72,10 +80,14 @@ func TestTinyRatesKeepTheirSignificantFigures(t *testing.T) {
 }
 
 func TestAmountsRoundToTheTargetCurrencysMinorUnit(t *testing.T) {
+	t.Parallel()
+
 	assertConversion(t, "USD", "JPY", "100", "150.667", "15067")
 }
 
 func TestAmountsAreComputedFromTheUnroundedRate(t *testing.T) {
+	t.Parallel()
+
 	// 1,000,000 × 0.952381 would give 952381.00...
 	if result := convert(t, "USD", "EUR", "1000000", HalfUp).Result.String(); result != "952380.95" {
 		t.Errorf("the result is %s", result)
@@ -83,12 +95,16 @@ func TestAmountsAreComputedFromTheUnroundedRate(t *testing.T) {
 }
 
 func TestHalvesRoundUpByDefault(t *testing.T) {
+	t.Parallel()
+
 	if result := convert(t, "EUR", "USD", "0.10", HalfUp).Result.String(); result != "0.11" {
 		t.Errorf("the result is %s", result)
 	}
 }
 
 func TestHalvesMayRoundToEven(t *testing.T) {
+	t.Parallel()
+
 	if result := convert(t, "EUR", "USD", "0.10", HalfEven).Result.String(); result != "0.10" {
 		t.Errorf("the result is %s", result)
 	}
@@ -98,6 +114,8 @@ func TestHalvesMayRoundToEven(t *testing.T) {
 }
 
 func TestRoundingModesParseFromTheirNames(t *testing.T) {
+	t.Parallel()
+
 	for name, want := range map[string]Rounding{"half_up": HalfUp, "half_even": HalfEven} {
 		if got, err := ParseRounding(name); err != nil || got != want {
 			t.Errorf("%s parsed as %v (%v)", name, got, err)
@@ -110,6 +128,8 @@ func TestRoundingModesParseFromTheirNames(t *testing.T) {
 }
 
 func TestConvertingAnUnknownCurrencyFails(t *testing.T) {
+	t.Parallel()
+
 	_, err := rates().Convert("USD", "XXX", numeric.MustParse("100"), HalfUp)
 
 	if missing, ok := errors.AsType[*NotFoundError](err); !ok || missing.Currency != "XXX" {
@@ -118,6 +138,8 @@ func TestConvertingAnUnknownCurrencyFails(t *testing.T) {
 }
 
 func TestARoundTripLandsOnTheSameAmount(t *testing.T) {
+	t.Parallel()
+
 	there := convert(t, "USD", "JPY", "1000", HalfUp)
 
 	back, err := rates().Convert("JPY", "USD", there.Result, HalfUp)
@@ -131,6 +153,8 @@ func TestARoundTripLandsOnTheSameAmount(t *testing.T) {
 }
 
 func TestRebasingOnTheCurrentBaseChangesNothing(t *testing.T) {
+	t.Parallel()
+
 	rebased, err := rates().Rebase("EUR", HalfUp)
 	if err != nil {
 		t.Fatal(err)
@@ -142,6 +166,8 @@ func TestRebasingOnTheCurrentBaseChangesNothing(t *testing.T) {
 }
 
 func TestRebasingQuotesEveryRateAgainstTheNewBase(t *testing.T) {
+	t.Parallel()
+
 	rebased, err := rates().Rebase("USD", HalfUp)
 	if err != nil {
 		t.Fatal(err)
@@ -159,12 +185,16 @@ func TestRebasingQuotesEveryRateAgainstTheNewBase(t *testing.T) {
 }
 
 func TestRebasingOnAnUnknownCurrencyFails(t *testing.T) {
+	t.Parallel()
+
 	if _, err := rates().Rebase("XXX", HalfUp); err == nil {
 		t.Error("rebased on XXX")
 	}
 }
 
 func TestQuotesEncodeInCurrencyOrder(t *testing.T) {
+	t.Parallel()
+
 	for range 20 {
 		body, err := rates().Rates.MarshalJSON()
 		if err != nil {

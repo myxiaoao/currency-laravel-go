@@ -51,6 +51,8 @@ func at(t *testing.T, timestamp string) time.Time {
 }
 
 func TestTheRootListsTheEndpoints(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 
 	client.Get("/").AssertOK().AssertJSON(map[string]any{
@@ -63,6 +65,8 @@ func TestTheRootListsTheEndpoints(t *testing.T) {
 }
 
 func TestTheHealthCheckReportsTheLastUpdate(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 
 	client.Get("/health").AssertOK().AssertExactJSON(map[string]any{
@@ -78,6 +82,8 @@ func TestTheHealthCheckReportsTheLastUpdate(t *testing.T) {
 }
 
 func TestRatesGoStaleAfterThreeWeekdaysWithoutAnUpdate(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -97,6 +103,8 @@ func TestRatesGoStaleAfterThreeWeekdaysWithoutAnUpdate(t *testing.T) {
 }
 
 func TestTheStalenessThresholdMayBeConfigured(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{"RATES_STALE_AFTER_DAYS": "5"}))
 	storeRates(t, client)
 
@@ -117,6 +125,8 @@ func unreachableCache() laraveltest.Option {
 }
 
 func TestTheHealthCheckReportsAnUnreachableCache(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, unreachableCache())
 
 	client.Get("/health").AssertOK().AssertExactJSON(map[string]any{
@@ -128,6 +138,8 @@ func TestTheHealthCheckReportsAnUnreachableCache(t *testing.T) {
 }
 
 func TestSupportedCurrenciesIncludeTheBase(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -139,6 +151,8 @@ func TestSupportedCurrenciesIncludeTheBase(t *testing.T) {
 }
 
 func TestLatestRatesAreQuotedAgainstTheEuro(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -150,6 +164,8 @@ func TestLatestRatesAreQuotedAgainstTheEuro(t *testing.T) {
 }
 
 func TestLatestRatesMayUseAnotherBase(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -162,6 +178,8 @@ func TestLatestRatesMayUseAnotherBase(t *testing.T) {
 }
 
 func TestLatestRatesRejectAnUnknownBase(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -171,6 +189,8 @@ func TestLatestRatesRejectAnUnknownBase(t *testing.T) {
 }
 
 func TestAmountsAreConvertedWithTheCrossRate(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -187,6 +207,8 @@ func TestAmountsAreConvertedWithTheCrossRate(t *testing.T) {
 }
 
 func TestAZeroAmountConvertsToZero(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -196,6 +218,8 @@ func TestAZeroAmountConvertsToZero(t *testing.T) {
 }
 
 func TestHalvesRoundUpUnlessConfiguredOtherwise(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -203,6 +227,8 @@ func TestHalvesRoundUpUnlessConfiguredOtherwise(t *testing.T) {
 }
 
 func TestHalvesMayBeConfiguredToRoundToEven(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{"CURRENCY_ROUNDING": "half_even"}))
 	storeRates(t, client)
 
@@ -210,6 +236,8 @@ func TestHalvesMayBeConfiguredToRoundToEven(t *testing.T) {
 }
 
 func TestConversionsValidateTheirQuery(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -224,6 +252,8 @@ func TestConversionsValidateTheirQuery(t *testing.T) {
 }
 
 func TestConversionsRejectAnUnknownCurrency(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -231,6 +261,8 @@ func TestConversionsRejectAnUnknownCurrency(t *testing.T) {
 }
 
 func TestNothingIsServedBeforeTheFirstUpdate(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	unavailable := map[string]any{"message": "No exchange rates available. Please try again later."}
 
@@ -240,6 +272,8 @@ func TestNothingIsServedBeforeTheFirstUpdate(t *testing.T) {
 }
 
 func TestAnUnreachableCacheMakesTheAPIUnavailable(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, unreachableCache())
 
 	client.Get("/api/latest").
@@ -250,6 +284,8 @@ func TestAnUnreachableCacheMakesTheAPIUnavailable(t *testing.T) {
 }
 
 func TestAFailedRatesReadIsUnavailable(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, unreachableCache())
 
 	_, err := currency.Latest(client.Context())
@@ -263,6 +299,8 @@ func TestAFailedRatesReadIsUnavailable(t *testing.T) {
 }
 
 func TestRateResponsesMayBeCachedPublicly(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -275,6 +313,8 @@ func TestRateResponsesMayBeCachedPublicly(t *testing.T) {
 }
 
 func TestUnchangedRatesAreNotSentAgain(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 	storeRates(t, client)
 
@@ -289,6 +329,8 @@ func TestUnchangedRatesAreNotSentAgain(t *testing.T) {
 }
 
 func TestErrorsAreNotCached(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t)
 
 	client.Get("/api/latest").
@@ -309,6 +351,8 @@ func TestErrorsAreNotCached(t *testing.T) {
 }
 
 func TestAPIRequestsAreRateLimitedPerClient(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{"API_RATE_LIMIT": "2"}))
 	storeRates(t, client)
 
@@ -332,6 +376,8 @@ func TestAPIRequestsAreRateLimitedPerClient(t *testing.T) {
 }
 
 func TestStatusRoutesAreNotRateLimited(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{"API_RATE_LIMIT": "2"}))
 
 	for range 5 {
@@ -342,6 +388,8 @@ func TestStatusRoutesAreNotRateLimited(t *testing.T) {
 }
 
 func TestForwardedAddressesAreIgnoredByDefault(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{"API_RATE_LIMIT": "2"}))
 	storeRates(t, client)
 
@@ -353,6 +401,8 @@ func TestForwardedAddressesAreIgnoredByDefault(t *testing.T) {
 }
 
 func TestTrustedProxiesIdentifyClientsByTheirForwardedAddress(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{
 		"API_RATE_LIMIT":  "1",
 		"TRUSTED_PROXIES": "10.0.0.0/8",
@@ -367,6 +417,8 @@ func TestTrustedProxiesIdentifyClientsByTheirForwardedAddress(t *testing.T) {
 }
 
 func TestForwardedAddressesAreIgnoredOnLaravelCloudUnlessProxiesAreTrusted(t *testing.T) {
+	t.Parallel()
+
 	client := tests.New(t, laraveltest.Env(map[string]string{
 		"API_RATE_LIMIT": "1",
 		"LARAVEL_CLOUD":  "true",
