@@ -1,12 +1,16 @@
-# Download modules in their own layer so source-only changes skip refetching them...
+# syntax=docker/dockerfile:1
+# Go module and build caches are BuildKit cache mounts: they speed up rebuilds but never land in image layers...
 FROM golang:1.27-bookworm AS builder
 WORKDIR /src
 
 COPY go.mod go.sum ./
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+	go mod download
 
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app .
+RUN --mount=type=cache,target=/go/pkg/mod \
+	--mount=type=cache,target=/root/.cache/go-build \
+	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app .
 
 # Runtime stage
 FROM debian:bookworm-slim
