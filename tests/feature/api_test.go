@@ -1,6 +1,9 @@
 package feature_test
 
 import (
+	"errors"
+	"net"
+	"net/http"
 	"testing"
 	"time"
 
@@ -8,6 +11,7 @@ import (
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/numeric"
 	"go.laravel.com/rate"
+	"go.laravel.com/web"
 
 	"app/currency"
 	"app/tests"
@@ -105,11 +109,15 @@ func TestTheStalenessThresholdMayBeConfigured(t *testing.T) {
 	client.Get("/health").AssertJSONPath("stale", true)
 }
 
-func TestTheHealthCheckReportsAnUnreachableCache(t *testing.T) {
-	client := tests.New(t, laraveltest.Env(map[string]string{
+func unreachableCache() laraveltest.Option {
+	return laraveltest.Env(map[string]string{
 		"CACHE_STORE": "redis",
 		"REDIS_URL":   "redis://127.0.0.1:1",
-	}))
+	})
+}
+
+func TestTheHealthCheckReportsAnUnreachableCache(t *testing.T) {
+	client := tests.New(t, unreachableCache())
 
 	client.Get("/health").AssertOK().AssertExactJSON(map[string]any{
 		"status":      "ok",
@@ -229,6 +237,29 @@ func TestNothingIsServedBeforeTheFirstUpdate(t *testing.T) {
 	client.Get("/api/latest").AssertServiceUnavailable().AssertJSON(unavailable)
 	client.Get("/api/convert?from=USD&to=EUR&amount=1").AssertServiceUnavailable()
 	client.Get("/api/currencies").AssertServiceUnavailable().AssertJSON(unavailable)
+}
+
+func TestAnUnreachableCacheMakesTheAPIUnavailable(t *testing.T) {
+	client := tests.New(t, unreachableCache())
+
+	client.Get("/api/latest").
+		AssertServiceUnavailable().
+		AssertHeader("Retry-After", "60").
+		AssertHeaderMissing("Cache-Control").
+		AssertErrorWhere(func(*net.OpError) bool { return true })
+}
+
+func TestAFailedRatesReadIsUnavailable(t *testing.T) {
+	client := tests.New(t, unreachableCache())
+
+	_, err := currency.Latest(client.Context())
+
+	if web.StatusOf(err) != http.StatusServiceUnavailable {
+		t.Errorf("got status %d for %v, want 503", web.StatusOf(err), err)
+	}
+	if _, ok := errors.AsType[*net.OpError](err); !ok {
+		t.Errorf("got %v, want the cache's network error as the cause", err)
+	}
 }
 
 func TestRateResponsesMayBeCachedPublicly(t *testing.T) {

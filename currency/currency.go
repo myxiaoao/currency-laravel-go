@@ -80,13 +80,22 @@ func ParseRounding(name string) (Rounding, error) {
 func Latest(ctx context.Context) (Rates, error) {
 	rates, ok, err := Cached(ctx)
 	if err != nil {
-		return Rates{}, fmt.Errorf("reading the cached exchange rates: %w", err)
+		return Rates{}, CacheUnavailable(fmt.Errorf("reading the cached exchange rates: %w", err))
 	}
 	if !ok {
 		return Rates{}, web.Errorf(http.StatusServiceUnavailable, "No exchange rates available. Please try again later.")
 	}
 
 	return rates, nil
+}
+
+// CacheUnavailable answers a failed cache read with a 503, since the client may retry once the cache is back...
+func CacheUnavailable(err error) error {
+	return &web.Error{
+		Status: http.StatusServiceUnavailable,
+		Header: http.Header{"Retry-After": {"60"}},
+		Err:    err,
+	}
 }
 
 func Cached(ctx context.Context) (Rates, bool, error) {

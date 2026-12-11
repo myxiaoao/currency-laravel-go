@@ -2,12 +2,16 @@ package bootstrap
 
 import (
 	"errors"
+	"fmt"
+	"net/http"
 	"strconv"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/middleware"
+	"go.laravel.com/web"
 
 	"app/commands"
+	"app/currency"
 	"app/routes"
 	"app/services"
 )
@@ -37,10 +41,30 @@ func register(app *laravel.Registrar) error {
 		// Any client can forge X-Forwarded-*, so trust only the listed proxies, even on Laravel Cloud...
 		m.Proxies = proxies
 
-		m.API.Append(middleware.ThrottlePerMinute(limit))
+		m.API.Append(throttle(limit))
 	})
 
 	return nil
+}
+
+// throttle counts attempts in the cache, so a cache outage answers 503 here just as it does in the handlers...
+func throttle(limit int) web.MiddlewareFunc {
+	limiter := middleware.ThrottlePerMinute(limit)
+
+	return func(r *web.Request, next web.Next) *web.Response {
+		reached := false
+		res := limiter.Handle(r, func(r *web.Request) *web.Response {
+			reached = true
+
+			return next(r)
+		})
+
+		if err := res.Cause(); !reached && web.StatusOf(err) >= http.StatusInternalServerError {
+			return web.Fail(currency.CacheUnavailable(fmt.Errorf("counting the rate limit attempt: %w", err)))
+		}
+
+		return res
+	}
 }
 
 func atLeastOne(value string) (int, error) {
