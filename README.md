@@ -157,7 +157,7 @@ The service's name, version, and endpoints.
 
 Each client may send `API_RATE_LIMIT` requests a minute (60 by default) to `/api/*`. `/`, `/health`, and `/up` aren't limited. Every `/api` response carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`. A client over the limit gets a `429` with a `Retry-After` header saying how many seconds to wait. The limit is a token bucket, so a client may burst through its allowance and then regains one request every `60 / API_RATE_LIMIT` seconds.
 
-Clients are told apart by IP address. The counters live in the cache, so every instance sharing the same Redis (and `CACHE_PREFIX`) shares each client's allowance.
+Clients are told apart by IP address, except that all the addresses in an IPv6 `/64` network share one allowance. The counters live in the cache, so every instance sharing the same Redis (and `CACHE_PREFIX`) shares each client's allowance.
 
 Behind a load balancer or reverse proxy, every request arrives from the proxy's address, so all clients would share one allowance. Set `TRUSTED_PROXIES` to the proxy's addresses or networks, such as `10.0.0.0/8`, and the client's address is read from `X-Forwarded-For` instead. `*` trusts whichever proxy calls the API; with a CDN in front of the load balancer, list every proxy's network instead. Without `TRUSTED_PROXIES`, `X-Forwarded-*` headers are ignored, because any client could forge them, even on Laravel Cloud. So set `TRUSTED_PROXIES` whenever the API runs behind Laravel Cloud or another load balancer; on Laravel Cloud, `*` is enough as long as the API can only be reached through the platform's entry point.
 
@@ -195,7 +195,7 @@ Settings come from environment variables or `.env`. See `.env.example`.
 | `APP_ENV` | `local`, `production`, and so on | `production` |
 | `APP_DEBUG` | Show error details. Keep it `false` in production. | `false` |
 | `APP_NAME` | The service name shown at `/`, also used to build the cache prefix | `Laravel` |
-| `APP_URL` | The public URL. In production, Laravel only answers requests for this host and its subdomains. | |
+| `APP_URL` | The public URL. In production, Laravel only answers requests for this host and its subdomains; on Laravel Cloud, also for the environment's other domains. | |
 | `SERVER_HOST` / `SERVER_PORT` | The address to listen on | `127.0.0.1` / `8000` |
 | `REDIS_URL` | The Redis server | `redis://127.0.0.1:6379` |
 | `REDIS_CACHE_DB` | The Redis database for the cache | `1` |
